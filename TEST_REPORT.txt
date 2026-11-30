@@ -1,0 +1,7 @@
+Algorithm Lab v1.0.0 — local pre-publication validation
+Node.js v22.16.0
+{"validCases":3735,"invalidCases":8,"benchmarkSmoke":"pass","status":"PASS"}
+{"sortingCases":3582,"invalidCases":15,"benchmarkSmoke":3,"status":"PASS"}
+{"displayedCodeCases":262,"traceCases":262,"additionalInvalidCases":6,"pairedBenchmark":"PASS","status":"PASS"}
+Standalone build regenerated successfully. Previous v1.0.0 package: offline Chromium checks passed.
+GitHub-hosted CI, Pages deployment, release: see Actions for current status. Physical macOS/Safari: not verified.

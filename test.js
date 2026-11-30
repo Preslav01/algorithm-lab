@@ -1,0 +1,9 @@
+'use strict';
+const assert=require('node:assert/strict'),E=require('./engine');let cases=0;
+function check(id,input,expected){const a=E.run(id,input),b=E.run(id,input,false);assert.equal(a.result,expected);assert.equal(b.result,expected);assert.equal(E.pure[id](input),expected);assert.equal(a.steps.at(-1).vars.result,expected);assert.equal(a.steps.at(-1).stack.length,0);assert.equal(a.steps.at(-1).ops,a.ops);assert.equal(a.steps.at(-1).calls,a.calls);cases++;return a;}
+let factorial=1;for(let n=0;n<=18;n++){if(n)factorial*=n;assert.equal(check('facIter',{n},factorial).ops,n);const r=check('facRec',{n},factorial);assert.equal(r.calls,n+1);assert.equal(r.maxDepth,n+1);}
+let a=0,b=1;for(let n=0;n<=77;n++){assert.equal(check('fibIter',{n},a).ops,n);check('fibMemo',{n},a);if(n<=12){const r=check('fibRec',{n},a);assert.equal(r.calls,2*b-1);} [a,b]=[b,a+b];}
+// All nondecreasing arrays up to length 5 on [-2, 2], targets [-3, 3].
+function arrays(prefix=[],lo=-2){for(let t=-3;t<=3;t++){const expected=prefix.indexOf(t);check('linear',{arr:prefix,target:t},expected);const r=E.run('binary',{arr:prefix,target:t});assert.equal(r.result===-1,expected===-1);if(r.result>=0)assert.equal(prefix[r.result],t);check('binary',{arr:prefix,target:t},r.result);assert.ok(r.ops<=Math.floor(Math.log2(prefix.length))+1||prefix.length===0);}if(prefix.length<5)for(let v=lo;v<=2;v++)arrays([...prefix,v],v);}
+arrays();const invalid=[['binary',{arr:[2,1],target:1}],['linear',{arr:[1.5],target:1}],['facRec',{n:-1}],['facIter',{n:19}],['fibRec',{n:13}],['fibIter',{n:78}],['linear',{arr:Array(41).fill(1),target:1}],['nope',{n:3}]];for(const [id,input] of invalid)assert.throws(()=>E.run(id,input));
+const bench=E.benchmark('facIter',{n:5});assert.equal(bench.samples.length,7);assert.ok(bench.median>=bench.min);console.log(JSON.stringify({validCases:cases,invalidCases:invalid.length,benchmarkSmoke:'pass',status:'PASS'}));
